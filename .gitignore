@@ -1,0 +1,14 @@
+# Python cache / bytecode
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Editor & OS temporary files
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# 注意：不要忽略根目录 feihongdrone.mpext（网络 git 加载需要提交该文件）

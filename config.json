@@ -1,0 +1,40 @@
+{
+  "name": {
+    "zh-cn": "飞虹无人机",
+    "en": "Feihong Drone"
+  },
+  "description": {
+    "zh-cn": "适配飞虹无人机的 Mind+ Python 图形化编程扩展库，支持飞行控制、视觉识别、编队与 AI 功能",
+    "en": "Mind+ Python graphical programming extension for Feihong Drone, supporting flight control, vision, swarm, and AI features"
+  },
+  "author": "YangAI",
+  "email": "mryangs.good@gmail.com",
+  "license": "MIT",
+  "isBoard": false,
+  "id": "feihongdrone",
+  "platform": [
+    "win"
+  ],
+  "version": "1.0.0",
+  "asset": {
+    "python": {
+      "dir": "python/",
+      "main": "main.ts",
+      "files": [
+        "_images/featured.png",
+        "_images/icon.svg",
+        "_locales/en.json",
+        "_locales/zh-cn.json",
+        "_menus/index.json",
+        "libraries/driver.py",
+        "libraries/flyData.py",
+        "libraries/helloAi.py",
+        "libraries/helloFly.py",
+        "libraries/mySerial.py",
+        "libraries/requirements.txt",
+        "libraries/tcpClient.py",
+        "main.ts"
+      ]
+    }
+  }
+}
