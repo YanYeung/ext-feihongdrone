@@ -1,5 +1,5 @@
 
-//% color="#0000FF" iconWidth=40 iconHeight=35
+//% color="#1678D1" iconWidth=40 iconHeight=35
 namespace feihongdrone
 {
     //% block="初始化[num]台无人机" blockType="command"
