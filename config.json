@@ -26,14 +26,7 @@
         "_locales/en.json",
         "_locales/zh-cn.json",
         "_menus/index.json",
-        "libraries/driver.py",
-        "libraries/flyData.py",
-        "libraries/helloAi.py",
-        "libraries/helloFly.py",
-        "libraries/mySerial.py",
-        "libraries/requirements.txt",
-        "libraries/tcpClient.py",
-        "main.ts"
+        "libraries/libraries.zip"
       ]
     }
   }

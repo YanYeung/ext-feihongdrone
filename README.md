@@ -16,8 +16,8 @@ ext-feihongdrone/
 ├── LICENSE                   # MIT（含上游原始版权声明）
 ├── .gitignore                # 忽略 __pycache__/、*.pyc 等（特意不忽略 .mpext）
 ├── tools/
-│   └── package_mpext.py      # 一键同步 files 列表并打包根目录 .mpext 的标准库小工具
-├── feihongdrone.mpext        # 根级 .mpext（与 config.json 同级，供 V1「网络加载 git 链接」使用）
+│   └── package_mpext.py      # 一键同步 libraries.zip、files 列表并打包根目录 .mpext 的工具
+├── yangai-feihongdrone-thirdex-V1.0.0.mpext  # 根级 .mpext，命名格式 <author小写>-<id>-thirdex-V<version>.mpext（V1 网络 git 加载必需）
 └── python/
     ├── main.ts               # V1 积木定义与代码生成（namespace feihongdrone）
     ├── _images/
@@ -35,13 +35,14 @@ ext-feihongdrone/
         ├── helloFly.py       # order 指令集与 fly 控制类（含去 ANSI 的 showText 与 isOnlineMode）
         ├── mySerial.py       # USB VCP 串口扫描与带锁读写（依赖 pyserial）
         ├── tcpClient.py      # 带请求锁的本机 TCP 客户端
-        └── requirements.txt  # pyserial>=3.5（V1 依赖声明文件）
+        ├── requirements.txt  # pyserial>=3.5（V1 依赖声明文件）
+        └── libraries.zip     # 由脚本自动打包（内含上述 6 个 .py + requirements.txt，与 Mind+ 原生导出一致，勿手改）
 ```
 
-### 为什么库用 `.py` 而不是 `.pyc`，以及为什么根目录保留 `.mpext`？
+### 库源码、libraries.zip 与根目录 `.mpext` 命名规范
 
-- **纯 `.py` 源码**：上游 V4.0 的 `libraries.zip` 里只有绑定 **Python 3.8** 字节码格式（magic `550d0d0a`）的 `.pyc` 文件，跨 Python 小版本容易因 magic number 不匹配而导入失败，且不利于 diff 审查与后续维护。本仓库 `python/libraries/` 使用从上游 `.pyc` 静态恢复并逐 code object 字节码等价验证过的纯 `.py` 源码（外加去 ANSI 颜色码优化），不打包 `.pyc`、`__pycache__` 或 `libraries.zip`。
-- **根目录 `.mpext` 必须入库**：Mind+ V1 的「网络加载（Git 链接）」要求扩展包 `.mpext` 与 `config.json` 同级放在仓库根目录，因此 `.gitignore` **特意不忽略 `.mpext`**，且每次修改源码后都要重新生成并提交它。
+- **纯 `.py` 源码维护，按原生结构打包**：上游原版 `libraries.zip` 里放的是绑定 **Python 3.8** 字节码格式的 `.pyc`（跨 Python 小版本易不兼容且难 diff）。本仓库直接维护并 diff `python/libraries/*.py` 纯源码（含去 ANSI 颜色码优化），打包时由脚本把这些 `.py` 与 `requirements.txt` 打进 `libraries.zip`（**内层是 `.py` 源码而非 `.pyc`**）。这与 Mind+ V1 右键导出 `.mpext` 的原生结构完全一致（`asset.python.files` 为 `_images`/`_locales`/`_menus` 资源加 `"libraries/libraries.zip"`）。
+- **根目录 `.mpext` 文件名与位置都是硬性要求**：Mind+ V1 的「网络加载（Git 链接）」要求扩展包与 `config.json` 同级放在仓库根目录，且文件名必须严格为 **`<author小写>-<id>-thirdex-V<version>.mpext`**（例如当前为 `yangai-feihongdrone-thirdex-V1.0.0.mpext`）。若使用自定义名字（如 `feihongdrone.mpext`），网络 git 加载会失败。因此 `.gitignore` 特意不忽略 `.mpext`，且每次改源码或升版本后都必须运行打包脚本重新生成并提交（脚本会自动清理旧版本的 `.mpext`，避免根目录堆积多份包）。
 
 ## 加载与使用方法
 
@@ -52,8 +53,8 @@ Python 依赖：`pyserial>=3.5` 已写入 [`python/libraries/requirements.txt`](
 三种加载方式：
 
 1. **本地调试加载（改代码后推荐）**：在 Mind+ V1 扩展管理中选择「本地加载 / 加载本地扩展」，选中本仓库根目录的 `config.json`。调试模式下修改 `python/` 下源码后可使用面板上的刷新按钮重新加载。
-2. **本地包加载（非调试）**：直接选择根目录的 `feihongdrone.mpext` 导入安装。
-3. **网络 Git 链接加载**：在 Mind+ V1 网络加载中填入本仓库的 Git 地址（将本仓库推送到你的远端仓库后使用；`.mpext` 已与 `config.json` 同级放在根目录，满足网络加载规范）。
+2. **本地包加载（非调试）**：直接选择根目录的 `yangai-feihongdrone-thirdex-V1.0.0.mpext` 导入安装。
+3. **网络 Git 链接加载**：在 Mind+ V1 网络加载中填入本仓库 Git 地址 `https://github.com/YanYeung/ext-feihongdrone.git`。仓库根目录的 `.mpext` 已按 `<author小写>-<id>-thirdex-V<version>.mpext` 规范命名并与 `config.json` 同级，内部打包结构与 Mind+ 原生导出一致。
 
 > 注意：本扩展 `namespace` 为 `feihongdrone`，而 Python 运行时库模块名仍叫 `helloFly`（如 `from helloFly import fly`），这是刻意保留的库接口名称，不要把库文件 `helloFly.py` 重命名成 `feihongdrone.py`。
 
@@ -94,8 +95,8 @@ Python 依赖：`pyserial>=3.5` 已写入 [`python/libraries/requirements.txt`](
    python tools/package_mpext.py
    ```
 
-   该脚本会自动扫描 `python/` 下源文件（排除 `__pycache__`、`.pyc` 与 `libraries.zip`）写回 `config.json` 的 `asset.python.files`（POSIX `/` 路径、排序），并重新生成根目录 `feihongdrone.mpext`，打印文件数、大小和 SHA-256。
-4. **检查与分发**：先在 Mind+ V1 用本地 `config.json`（或新 `.mpext`）加载自测，然后提交 Git（`git add . && git commit -m "..."`），推送到自己的远端仓库供网络加载或导出 `.mpext` 分发。切勿提交 `.pyc` 或 `__pycache__`。
+   该脚本会先把 `python/libraries/` 下的 `.py` 与 `requirements.txt` 打包成 `python/libraries/libraries.zip`（排除 `.pyc`/`__pycache__`），按 Mind+ 原生导出格式更新 `config.json` 的 `asset.python.files`（各资源文件 + `libraries/libraries.zip`），清理旧版本的 `.mpext` 并生成新命名的根目录 `<author小写>-<id>-thirdex-V<version>.mpext`（例如版本升到 `1.0.1` 时会自动生成 `yangai-feihongdrone-thirdex-V1.0.1.mpext` 并删掉 `1.0.0` 的旧包）。
+4. **检查与分发**：先在 Mind+ V1 用本地 `config.json`（或新 `.mpext`）加载自测，然后提交 Git（`git add . && git commit -m "..."`）并 `git push` 到 `origin main`（远端根目录 `.mpext` 同步更新后，网络 git 加载拉到的才是最新版）。切勿提交 `.pyc` 或 `__pycache__`。
 
 ### B. V1 与 V2（`ext2-py-feihongdrone`）双向同步方法
 
@@ -110,9 +111,9 @@ Python 依赖：`pyserial>=3.5` 已写入 [`python/libraries/requirements.txt`](
 
 - **1.0.0**（2026-12-31）
   - 首次整理为独立的飞虹无人机 V1 完整源码仓库：`id="feihongdrone"`、`author="YangAI"`、`namespace feihongdrone`，首版基于上游 helloFly V4.0 功能（71 个可见功能积木、11 条分隔线），与 V2 飞虹无人机扩展身份一致。
-  - 用与上游 Python 3.8 `.pyc` 字节码等价的 6 个纯 `.py` 源码替换不透明的 `libraries.zip`/`.pyc` 封装，并附带 `showText` **去 ANSI 颜色控制码**优化，避免终端出现颜色转义乱码。
+  - 用与上游 Python 3.8 `.pyc` 字节码等价的 6 个纯 `.py` 源码替代原 `.pyc` 字节码库（打包进 `libraries.zip` 时仍是纯 `.py`），并附带 `showText` **去 ANSI 颜色控制码**优化，避免终端出现颜色转义乱码。
   - 补齐 `python/libraries/requirements.txt`（`pyserial>=3.5`）；`en.json` key 前缀统一为 `feihongdrone.` 并补齐 `dir1` 斜向箭头与「朝向」的英文 key；封面统一使用飞虹无人机 600×372 实物封面。
-  - 新增 `tools/package_mpext.py` 一键维护 `asset.python.files` 与根目录 `feihongdrone.mpext`。
+  - 新增 `tools/package_mpext.py` 一键维护 `libraries.zip`、`asset.python.files` 与根目录规范命名的 `yangai-feihongdrone-thirdex-V<version>.mpext`（与 Mind+ V1 原生导出结构逐项核对一致，满足网络 git 加载要求）。
 
 ## 许可与致谢
 
